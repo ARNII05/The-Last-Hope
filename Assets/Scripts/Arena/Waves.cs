@@ -18,9 +18,6 @@ public class Waves : MonoBehaviour
     {
         currentWave = Mathf.Max(1, PlayerPrefs.GetInt("currentWave", 1));
         PlayerPrefs.SetInt("currentWave", currentWave);
-
-        // A new ArenaScene represents the start of this wave.
-        // Kill counts from the previous wave must never leak into it.
         PlayerPrefs.SetInt("kills", 0);
 
         if (waveText != null)
@@ -74,6 +71,8 @@ public class Waves : MonoBehaviour
 
         if (currentWave % 5 == 0)
         {
+            // The portal should advance the wave only when this flag is set.
+            PlayerPrefs.SetInt("completedWaveBlock", 1);
             PlayerPrefs.SetInt("currentWave", currentWave);
             PlayerPrefs.Save();
             SceneManager.LoadScene("safeZone");
