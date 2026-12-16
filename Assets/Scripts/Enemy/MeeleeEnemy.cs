@@ -80,7 +80,7 @@ public class MeeleEnemy : Enemies
 
     public override void Atack(MeeleEnemyClass charClass)
     {
-        
+        charClass.ReduceHp(dmg);
     }
 
     public override void KillMySelf()
