@@ -14,10 +14,28 @@ public class PlayerMovement : MonoBehaviour
     public DodmgScript doDmg;
     public GameObject atkCollider;
 
+    private Vector3 attackColliderRightPosition;
+    private BoxCollider2D attackBox;
+    private float attackBoxRightOffsetX;
+    private bool facingLeft;
+
     private void Start()
     {
         Application.targetFrameRate = 60;
         rb = GetComponent<Rigidbody2D>();
+
+        if (atkCollider != null)
+        {
+            attackColliderRightPosition = atkCollider.transform.localPosition;
+            attackBox = atkCollider.GetComponent<BoxCollider2D>();
+            if (attackBox != null)
+            {
+                attackBoxRightOffsetX = attackBox.offset.x;
+            }
+        }
+
+        facingLeft = spriteRenderer != null && spriteRenderer.flipX;
+        UpdateAttackColliderDirection();
     }
 
     private void Update()
@@ -48,12 +66,18 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            MovePlayer(0, false, true, spriteRenderer != null && spriteRenderer.flipX);
+            MovePlayer(0, false, true, facingLeft);
         }
     }
 
     private void MovePlayer(float vectorX, bool runAnim, bool idleAnim, bool flipX)
     {
+        if (vectorX != 0)
+        {
+            facingLeft = flipX;
+            UpdateAttackColliderDirection();
+        }
+
         if (animator != null)
         {
             animator.ResetTrigger("atk");
@@ -63,12 +87,28 @@ public class PlayerMovement : MonoBehaviour
 
         if (spriteRenderer != null)
         {
-            spriteRenderer.flipX = flipX;
+            spriteRenderer.flipX = facingLeft;
         }
 
         if (rb != null)
         {
             rb.velocity = new Vector2(vectorX, rb.velocity.y);
+        }
+    }
+
+    private void UpdateAttackColliderDirection()
+    {
+        if (atkCollider == null) return;
+
+        Vector3 position = attackColliderRightPosition;
+        position.x = Mathf.Abs(attackColliderRightPosition.x) * (facingLeft ? -1f : 1f);
+        atkCollider.transform.localPosition = position;
+
+        if (attackBox != null)
+        {
+            Vector2 offset = attackBox.offset;
+            offset.x = Mathf.Abs(attackBoxRightOffsetX) * (facingLeft ? -1f : 1f);
+            attackBox.offset = offset;
         }
     }
 }
