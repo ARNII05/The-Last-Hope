@@ -6,6 +6,7 @@ using Random = UnityEngine.Random;
 public class Waves : MonoBehaviour
 {
     public TextMeshProUGUI waveText;
+    public TextMeshProUGUI coinText;
     public GameObject enemyPrefab;
 
     private int currentWave = 1;
@@ -31,7 +32,23 @@ public class Waves : MonoBehaviour
         if (waveText != null)
             waveText.text = $"Wave: {currentWave}";
 
+        // The CoinCount object in the scene is a plain TMP label, so keep it
+        // synchronized with the value awarded when enemies are defeated.
+        if (coinText == null)
+        {
+            GameObject coinObject = GameObject.Find("CoinCount");
+            if (coinObject != null)
+                coinText = coinObject.GetComponent<TextMeshProUGUI>();
+        }
+        RefreshCoinCount();
+
         GenerateEnemies();
+    }
+
+    private void RefreshCoinCount()
+    {
+        if (coinText != null)
+            coinText.text = PlayerPrefs.GetInt("coins", 0).ToString();
     }
 
     private void GenerateEnemies()
@@ -72,6 +89,8 @@ public class Waves : MonoBehaviour
 
     private void Update()
     {
+        RefreshCoinCount();
+
         if (transitionStarted) return;
 
         int requiredKills = currentWave * enemyCount;
