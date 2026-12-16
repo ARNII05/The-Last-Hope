@@ -1,72 +1,122 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using Random = UnityEngine.Random;
 using UnityEngine.SceneManagement;
+using Random = UnityEngine.Random;
 
 public class Waves : MonoBehaviour
 {
     public TextMeshProUGUI waveText;
-    private int currentWave = 0, enemyCount = 3;
-    private float option1 = 23.4f, option2 = -171.9f;
+    public TextMeshProUGUI coinText;
     public GameObject enemyPrefab;
+
+    private int currentWave = 1;
+    private const int enemyCount = 3;
+    private const float option1 = 23.4f;
+    private const float option2 = -171.9f;
+    private bool transitionStarted;
 
     private void Start()
     {
-        currentWave = PlayerPrefs.GetInt("currentWave");
-        waveText.text = $"Wave: {currentWave}";
+        currentWave = Mathf.Max(1, PlayerPrefs.GetInt("currentWave", 1));
+        PlayerPrefs.SetInt("currentWave", currentWave);
+        PlayerPrefs.SetInt("kills", 0);
+
+        // The WavesManagement prefab does not serialize the WaveCount reference.
+        if (waveText == null)
+        {
+            GameObject waveObject = GameObject.Find("WaveCount");
+            if (waveObject != null)
+                waveText = waveObject.GetComponent<TextMeshProUGUI>();
+        }
+
+        if (waveText != null)
+            waveText.text = $"Wave: {currentWave}";
+
+        // The CoinCount object in the scene is a plain TMP label, so keep it
+        // synchronized with the value awarded when enemies are defeated.
+        if (coinText == null)
+        {
+            GameObject coinObject = GameObject.Find("CoinCount");
+            if (coinObject != null)
+                coinText = coinObject.GetComponent<TextMeshProUGUI>();
+        }
+        RefreshCoinCount();
+
         GenerateEnemies();
+    }
+
+    private void RefreshCoinCount()
+    {
+        if (coinText != null)
+            coinText.text = PlayerPrefs.GetInt("coins", 0).ToString();
     }
 
     private void GenerateEnemies()
     {
-        for (int i = 0; i < currentWave*enemyCount; i++)
+        if (enemyPrefab == null)
+        {
+            Debug.LogError("Waves: Enemy Prefab is not assigned.", this);
+            return;
+        }
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+
+        for (int i = 0; i < currentWave * enemyCount; i++)
         {
             GameObject enemy = Instantiate(enemyPrefab);
-
             enemy.name = $"enemy{i}";
+            enemy.transform.position = new Vector2(randomX(), -52f);
 
-            enemy.transform.position = new Vector2(Random.Range(0, randomX()), -52);
-
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-
-            TextMeshProUGUI hpTextObject = enemy.GetComponentInChildren<TextMeshProUGUI>();
-
-            if (player != null && enemy.TryGetComponent(out MeeleEnemyClass enemyScript))
+            MeeleEnemyClass enemyScript = enemy.GetComponent<MeeleEnemyClass>();
+            if (enemyScript == null)
             {
-                enemyScript.MC = player;
-                enemyScript.hptext = hpTextObject;
+                Debug.LogError("Waves: Enemy Prefab has no MeeleEnemyClass component.", enemy);
+                Destroy(enemy);
+                continue;
             }
+
+            enemyScript.MC = player;
+            enemyScript.hptext = enemy.GetComponentInChildren<TextMeshProUGUI>();
         }
     }
 
-    float randomX()
+    private float randomX()
     {
-        int random = Random.Range(0, 2);
-
-        if (random == 0)
-        {
-            return option1;
-        }
-
-        return option2;
+        return Random.Range(0, 2) == 0
+            ? Random.Range(0f, option1)
+            : Random.Range(option2, 0f);
     }
 
     private void Update()
     {
-        if (PlayerPrefs.GetInt("kills") == currentWave * enemyCount)
+        RefreshCoinCount();
+
+        if (transitionStarted) return;
+
+        int requiredKills = currentWave * enemyCount;
+        if (PlayerPrefs.GetInt("kills", 0) < requiredKills) return;
+
+        transitionStarted = true;
+
+        if (currentWave % 5 == 0)
         {
-            if (currentWave%5==0)
-            {
-                SceneManager.LoadScene("safeZone");
-                return;
-            }
-            PlayerPrefs.SetInt("kills", 0);
-            currentWave++;
-            waveText.text = $"Wave: {currentWave}";
-            GenerateEnemies();
+            // The portal should advance the wave only when this flag is set.
+            PlayerPrefs.SetInt("completedWaveBlock", 1);
+            PlayerPrefs.SetInt("currentWave", currentWave);
+            PlayerPrefs.Save();
+            SceneManager.LoadScene("safeZone");
+            return;
         }
-        Debug.Log(currentWave * enemyCount);
+
+        currentWave++;
+        PlayerPrefs.SetInt("currentWave", currentWave);
+        PlayerPrefs.SetInt("kills", 0);
+        PlayerPrefs.Save();
+
+        if (waveText != null)
+            waveText.text = $"Wave: {currentWave}";
+
+        GenerateEnemies();
+        transitionStarted = false;
     }
 }
