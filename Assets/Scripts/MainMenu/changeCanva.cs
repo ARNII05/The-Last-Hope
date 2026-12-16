@@ -7,14 +7,6 @@ public class changeCanva : MonoBehaviour
 {
     public GameObject mainMenu;
     public GameObject controlsMenu;
-
-    private void Start()
-    {
-        PlayerPrefs.DeleteAll();
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-    }
-
     public void showControls()
     {
         controlsMenu.SetActive(true);

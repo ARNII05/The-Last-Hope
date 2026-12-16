@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-public abstract class Enemies 
+public abstract class Enemies : CharactersClass
 {
     public abstract void MoveTowardMC();
-    public abstract void Atack(MainCharacterClass mc);
 }

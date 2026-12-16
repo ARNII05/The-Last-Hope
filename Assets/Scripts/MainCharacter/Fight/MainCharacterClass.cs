@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using Random = UnityEngine.Random;
-using UnityEngine.SceneManagement;
 
 public class MainCharacterClass : MonoBehaviour
 {
@@ -17,7 +16,7 @@ public class MainCharacterClass : MonoBehaviour
     private void Start()
     {
         Char.setTexts(hpText);
-        Char.setStats();
+        Char.setGO(gameObject);
     }
 
     private IEnumerator AtkAgain()
@@ -25,19 +24,6 @@ public class MainCharacterClass : MonoBehaviour
         yield return new WaitForSeconds(Char.atqSpd);
         Char.canATQ = true;
         animator.SetBool("idle", true);
-    }
-
-    public void ReduceHp(float dmgDealt)
-    {
-        if (Char.hp>dmgDealt)
-        {
-            PlayerPrefs.SetFloat("currHp",Char.hp);
-            Char.ReduceHp(dmgDealt);
-            return;
-        }
-
-        Destroy(gameObject);
-        SceneManager.LoadScene("mainMenu");
     }
 
     public void CharAtk(List<MeeleEnemyClass> GO)
@@ -53,29 +39,26 @@ public class MainCharacterClass : MonoBehaviour
 
 public class MC : CharactersClass
 {
-    public float hp, maxHp = 200, atqSpd = 1, critRate = 5, dmgWCrit;
+    public float hp = 200, atqSpd = 1,critRate = 5,dmgWCrit,bonusDmg = 0;
     public bool canATQ = true;
-    private Katana weapons = new Katana();
+    private Weapons weapons = new Katana();
     public int equipedWeapon;
     public TextMeshProUGUI hpText;
+    private GameObject mainChar;
 
     public MC()
     {
-       hp = maxHp;
-    }
-
-    public void setStats()
-    {
-        hp = PlayerPrefs.GetFloat("currHp",hp);
-        maxHp = PlayerPrefs.GetFloat("maxHp", 200);
-        critRate = PlayerPrefs.GetInt("critChan", 5);
-        weapons.setDmg(PlayerPrefs.GetFloat("dmg", weapons.doDmg()));
-        hpText.text = $"HP: {hp}";
+       
     }
 
     public void setTexts(TextMeshProUGUI hptext)
     {
         hpText = hptext;
+    }
+
+    public void setGO(GameObject go)
+    {
+      mainChar = go;  
     }
 
     public void SwapWeapon(TextMeshProUGUI weapon)
@@ -92,6 +75,13 @@ public class MC : CharactersClass
             hpText.text = $"HP: {hp}";
             return;
         }
+
+    }
+
+    public override void KillMySelf()
+    {
+        hpText.gameObject.SetActive(false);
+        mainChar.SetActive(false);
     }
 
     public override void Atack(MeeleEnemyClass charClass)
@@ -103,7 +93,7 @@ public class MC : CharactersClass
 
     private float doCrit()
     {
-        if (Random.Range(0,100) <= critRate) return weapons.doDmg() * 2;
+        if (Random.Range(0,100) <= critRate) return (weapons.doDmg() * 2)+bonusDmg;
         
         return weapons.doDmg();
     }

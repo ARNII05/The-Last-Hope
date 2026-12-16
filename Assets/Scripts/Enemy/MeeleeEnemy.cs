@@ -5,12 +5,10 @@ using UnityEngine;
 
 public class MeeleEnemyClass : MonoBehaviour
 {
+    public TextMeshProUGUI hptext;
     public MeeleEnemy ME = new();
     public GameObject MC;
     private Animator enemyAnim;
-    private MainCharacterClass player;
-    private bool canAtk = true;
-    float dmgDealt = 0;
 
     public void OnTriggerEnter2D(Collider2D collision)
     {
@@ -22,18 +20,6 @@ public class MeeleEnemyClass : MonoBehaviour
             enemyAnim.SetBool("moving",false);
             enemyAnim.SetBool("atk", true);
         }
-
-        if (collision.gameObject.TryGetComponent(out MainCharacterClass mc))
-        {
-            player = mc;
-        }
-    }
-
-    private IEnumerator atqCd()
-    {
-        canAtk = false;
-        yield return new WaitForSeconds(1);
-        canAtk = true;
     }
 
     private void Update()
@@ -41,11 +27,6 @@ public class MeeleEnemyClass : MonoBehaviour
         if (ME.keepMoving)
         {
             ME.MoveTowardMC();
-        }
-        else if(player!=null && canAtk)
-        {
-            ME.Atack(player);
-            StartCoroutine(atqCd());
         }
     }
 
@@ -61,47 +42,35 @@ public class MeeleEnemyClass : MonoBehaviour
 
     private void Start()
     {
+        ME.setText(hptext);
         ME.setGM(gameObject,MC);
     }
 
     public void ReduceHp(float dmgDealt)
     {
-        this.dmgDealt = dmgDealt;
         if (ME.hp > dmgDealt)
         {
-            Invoke(nameof(pushBack), 0.3f);
+            ME.ReduceHp(dmgDealt);
             return;
         }
 
-        Invoke(nameof(destroy), 0.3f);
-        PlayerPrefs.SetInt("kills", PlayerPrefs.GetInt("kills") + 1);
+       Destroy(gameObject);
+       PlayerPrefs.SetInt("kills", PlayerPrefs.GetInt("kills") + 1);
        PlayerPrefs.SetInt("coins", PlayerPrefs.GetInt("coins") + 1);
-    }
-
-    public void destroy()
-    {
-        Destroy(gameObject);
-    }
-
-    public void pushBack()
-    {
-        ME.ReduceHp(dmgDealt);
-        if (MC.transform.position.x < gameObject.transform.position.x)
-        {
-            gameObject.transform.position = new Vector2(gameObject.transform.position.x + 20, gameObject.transform.position.y);
-        }
-        else
-        {
-            gameObject.transform.position = new Vector2(gameObject.transform.position.x - 20, gameObject.transform.position.y);
-        }
     }
 }
 
 public class MeeleEnemy : Enemies
 {
-    public float hp = 200, dmg = 30, atqSpd,spd=25;
+    public float hp = 200, dmg, atqSpd,spd=20;
+    private TextMeshProUGUI hptext;
     public bool keepMoving = true;
     GameObject enemy,mc;
+
+    public void setText(TextMeshProUGUI hptext)
+    {
+        this.hptext = hptext;
+    }
 
     public void setGM(GameObject gm,GameObject mc)
     {
@@ -109,15 +78,21 @@ public class MeeleEnemy : Enemies
         this.mc = mc;
     }
 
-    public override void Atack(MainCharacterClass mc)
+    public override void Atack(MeeleEnemyClass charClass)
     {
-        mc.ReduceHp(dmg);
+        
     }
 
-    public void ReduceHp(float dmgDealt)
+    public override void KillMySelf()
+    {
+        hptext.gameObject.SetActive(false);
+        enemy.SetActive(false);
+    }
+
+    public override void ReduceHp(float dmgDealt)
     {
         hp -= dmgDealt;
-        Debug.Log(hp);
+        hptext.text = $"HP: {hp}";
     }
 
     public override void MoveTowardMC()

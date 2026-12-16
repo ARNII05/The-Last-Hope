@@ -11,6 +11,7 @@ public abstract class CharactersClass
     }
 
     public abstract void ReduceHp(float dmgDealt);
+    public abstract void KillMySelf();
 
     public abstract void Atack(MeeleEnemyClass charClass);
 }

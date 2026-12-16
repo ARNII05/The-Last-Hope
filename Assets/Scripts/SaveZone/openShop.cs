@@ -10,22 +10,17 @@ public class openShop : MonoBehaviour
     public TextMeshProUGUI waveText;
     private bool canLeave;
     private bool sortint=false;
-    public AudioSource sound;
-    public AudioClip[] musicTracks;
 
     private void Start()
     {
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        waveText.text = $"{PlayerPrefs.GetInt("currentWave", 0)}";
+        PlayerPrefs.DeleteAll();
+        waveText.text = $"Wave: {PlayerPrefs.GetInt("currentWave", 0)}";
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.gameObject.CompareTag("Shop"))
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
             shop.SetActive(true);
         }
 
@@ -38,14 +33,12 @@ public class openShop : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Shop") && !sortint)
+        if (collision.gameObject.CompareTag("Shop"))
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
             shop.SetActive(false);
         }
 
-        if (collision.gameObject.CompareTag("Portal") && !sortint)
+        if (collision.gameObject.CompareTag("Portal") && sortint==false)
         {
             portal.SetActive(false);
             canLeave = false;

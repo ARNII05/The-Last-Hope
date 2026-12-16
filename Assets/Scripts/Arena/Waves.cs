@@ -7,18 +7,15 @@ using UnityEngine.SceneManagement;
 
 public class Waves : MonoBehaviour
 {
-    public TextMeshProUGUI waveText,coinCount;
-    private int currentWave = 0, enemyCount = 3,buffstats = 3;
-    private float option1 = 413.0f, option2 = -533.0f;
+    public TextMeshProUGUI waveText;
+    private int currentWave = 0, enemyCount = 3;
+    private float option1 = 23.4f, option2 = -171.9f;
     public GameObject enemyPrefab;
 
     private void Start()
     {
-        Cursor.lockState = CursorLockMode.Locked; 
-        Cursor.visible = false;
         currentWave = PlayerPrefs.GetInt("currentWave");
-        waveText.text = $"{currentWave}";
-        coinCount.text = $"{PlayerPrefs.GetInt("coins")}";
+        waveText.text = $"Wave: {currentWave}";
         GenerateEnemies();
     }
 
@@ -30,36 +27,44 @@ public class Waves : MonoBehaviour
 
             enemy.name = $"enemy{i}";
 
-            enemy.transform.position = new Vector2(Random.Range(option1, option2), Random.Range(0, 198));
+            enemy.transform.position = new Vector2(Random.Range(0, randomX()), -52);
 
             GameObject player = GameObject.FindGameObjectWithTag("Player");
 
+            TextMeshProUGUI hpTextObject = enemy.GetComponentInChildren<TextMeshProUGUI>();
+
             if (player != null && enemy.TryGetComponent(out MeeleEnemyClass enemyScript))
             {
-                if (currentWave % buffstats == 0 && currentWave!=0)
-                {
-                    enemyScript.ME.hp += 100;
-                }
-
                 enemyScript.MC = player;
+                enemyScript.hptext = hpTextObject;
             }
         }
     }
 
+    float randomX()
+    {
+        int random = Random.Range(0, 2);
+
+        if (random == 0)
+        {
+            return option1;
+        }
+
+        return option2;
+    }
+
     private void Update()
     {
-        coinCount.text = $"{PlayerPrefs.GetInt("coins")}";
         if (PlayerPrefs.GetInt("kills") == currentWave * enemyCount)
         {
             if (currentWave%5==0)
             {
-                PlayerPrefs.SetInt("currentWave",currentWave);
                 SceneManager.LoadScene("safeZone");
                 return;
             }
             PlayerPrefs.SetInt("kills", 0);
             currentWave++;
-            waveText.text = $"{currentWave}";
+            waveText.text = $"Wave: {currentWave}";
             GenerateEnemies();
         }
         Debug.Log(currentWave * enemyCount);
