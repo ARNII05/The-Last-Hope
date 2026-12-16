@@ -6,36 +6,55 @@ using Random = UnityEngine.Random;
 public class Waves : MonoBehaviour
 {
     public TextMeshProUGUI waveText;
+    public GameObject enemyPrefab;
+
     private int currentWave = 1;
     private const int enemyCount = 3;
-    private float option1 = 23.4f, option2 = -171.9f;
-    public GameObject enemyPrefab;
+    private const float option1 = 23.4f;
+    private const float option2 = -171.9f;
+    private bool transitionStarted;
 
     private void Start()
     {
-        // A missing value must start at wave 1, never wave 0.
         currentWave = Mathf.Max(1, PlayerPrefs.GetInt("currentWave", 1));
         PlayerPrefs.SetInt("currentWave", currentWave);
-        waveText.text = $"Wave: {currentWave}";
+
+        // A new ArenaScene represents the start of this wave.
+        // Kill counts from the previous wave must never leak into it.
+        PlayerPrefs.SetInt("kills", 0);
+
+        if (waveText != null)
+            waveText.text = $"Wave: {currentWave}";
+
         GenerateEnemies();
     }
 
     private void GenerateEnemies()
     {
+        if (enemyPrefab == null)
+        {
+            Debug.LogError("Waves: Enemy Prefab is not assigned.", this);
+            return;
+        }
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+
         for (int i = 0; i < currentWave * enemyCount; i++)
         {
             GameObject enemy = Instantiate(enemyPrefab);
             enemy.name = $"enemy{i}";
-            enemy.transform.position = new Vector2(Random.Range(0, randomX()), -52);
+            enemy.transform.position = new Vector2(Random.Range(0, randomX()), -52f);
 
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            TextMeshProUGUI hpTextObject = enemy.GetComponentInChildren<TextMeshProUGUI>();
-
-            if (player != null && enemy.TryGetComponent(out MeeleEnemyClass enemyScript))
+            MeeleEnemyClass enemyScript = enemy.GetComponent<MeeleEnemyClass>();
+            if (enemyScript == null)
             {
-                enemyScript.MC = player;
-                enemyScript.hptext = hpTextObject;
+                Debug.LogError("Waves: Enemy Prefab has no MeeleEnemyClass component.", enemy);
+                Destroy(enemy);
+                continue;
             }
+
+            enemyScript.MC = player;
+            enemyScript.hptext = enemy.GetComponentInChildren<TextMeshProUGUI>();
         }
     }
 
@@ -46,22 +65,30 @@ public class Waves : MonoBehaviour
 
     private void Update()
     {
+        if (transitionStarted) return;
+
         int requiredKills = currentWave * enemyCount;
-        if (PlayerPrefs.GetInt("kills", 0) < requiredKills)
-        {
-            return;
-        }
+        if (PlayerPrefs.GetInt("kills", 0) < requiredKills) return;
+
+        transitionStarted = true;
 
         if (currentWave % 5 == 0)
         {
+            PlayerPrefs.SetInt("currentWave", currentWave);
+            PlayerPrefs.Save();
             SceneManager.LoadScene("safeZone");
             return;
         }
 
-        PlayerPrefs.SetInt("kills", 0);
         currentWave++;
         PlayerPrefs.SetInt("currentWave", currentWave);
-        waveText.text = $"Wave: {currentWave}";
+        PlayerPrefs.SetInt("kills", 0);
+        PlayerPrefs.Save();
+
+        if (waveText != null)
+            waveText.text = $"Wave: {currentWave}";
+
         GenerateEnemies();
+        transitionStarted = false;
     }
 }
