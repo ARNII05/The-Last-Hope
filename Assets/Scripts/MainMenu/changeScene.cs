@@ -5,21 +5,16 @@ public class changeScene : MonoBehaviour
 {
     private void Awake()
     {
-        // Entering the main menu starts a fresh run.
-        // Progress is preserved while moving between ArenaScene and safeZone.
         if (SceneManager.GetActiveScene().name == "mainMenu")
-        {
             ResetRunProgress();
-        }
     }
 
     public void goToScene(string sceneName)
     {
         if (sceneName == "mainMenu")
-        {
             ResetRunProgress();
-        }
 
+        Time.timeScale = 1f;
         SceneManager.LoadScene(sceneName);
     }
 
