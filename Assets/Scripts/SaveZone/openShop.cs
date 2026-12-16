@@ -1,59 +1,56 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class openShop : MonoBehaviour
 {
-    public GameObject shop, portal;
+    public GameObject shop;
+    public GameObject portal;
     public TextMeshProUGUI waveText;
+
     private bool canLeave;
-    private bool sortint=false;
+    private bool sortint;
 
     private void Start()
     {
-        waveText.text = $"Wave: {PlayerPrefs.GetInt("currentWave", 0)}";
+        if (waveText != null)
+            waveText.text = $"Wave: {PlayerPrefs.GetInt("currentWave", 1)}";
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Shop"))
-        {
+        if (collision.gameObject.CompareTag("Shop") && shop != null)
             shop.SetActive(true);
-        }
 
         if (collision.gameObject.CompareTag("Portal"))
         {
-            portal.SetActive(true);
+            if (portal != null) portal.SetActive(true);
             canLeave = true;
         }
     }
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Shop"))
-        {
+        if (collision.gameObject.CompareTag("Shop") && shop != null)
             shop.SetActive(false);
-        }
 
-        if (collision.gameObject.CompareTag("Portal") && sortint==false)
+        if (collision.gameObject.CompareTag("Portal") && !sortint)
         {
-            portal.SetActive(false);
+            if (portal != null) portal.SetActive(false);
             canLeave = false;
         }
     }
 
-    private void FixedUpdate()
+    private void Update()
     {
-        if (canLeave)
-        {
-            if (Input.GetKey(KeyCode.P))
-            {
-                PlayerPrefs.SetInt("currentWave", PlayerPrefs.GetInt("currentWave")+1);
-                SceneManager.LoadScene("ArenaScene");
-                sortint = true;
-            }
-        }
+        if (!canLeave || sortint || !Input.GetKeyDown(KeyCode.P)) return;
+
+        sortint = true;
+        PlayerPrefs.SetInt("currentWave", Mathf.Max(1, PlayerPrefs.GetInt("currentWave", 1)) + 1);
+        PlayerPrefs.SetInt("kills", 0);
+        PlayerPrefs.Save();
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("ArenaScene");
     }
 }
