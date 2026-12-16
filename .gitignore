@@ -1,0 +1,70 @@
+
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# Memory captures and recordings
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Crash reports
+sysinfo.txt
+mono_crash.*
+
+# IDE files
+.vs/
+.gradle/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.opendb
+*.VC.db
+*.tmp
+*.log
+.vsconfig
+
+# JetBrains Rider
+/[Aa]ssets/Plugins/Editor/JetBrains*
+*.DotSettings.user
+
+# Debug symbols
+*.pdb
+*.mdb
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Addressables
+/ServerData/
+/[Aa]ssets/StreamingAssets/aa*/
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/[Aa]ssets/Addressables_Temp*/
+
+# Visual Scripting
+/[Aa]ssets/Unity.VisualScripting.Generated/
+
+# Blender backups
+*.blend1
+
+# Test Runner
+InitTestScene*.unity*
+
+# Other
+crashlytics-build.properties
+
+# Game Jam specific exclusions
+*.apk
+*.aab
+*.app
+*.zip
+*.unitypackage
