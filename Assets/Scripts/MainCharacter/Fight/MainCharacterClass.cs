@@ -45,8 +45,6 @@ public class MainCharacterClass : MonoBehaviour
             return;
         }
 
-        // Lock once per swing, not once per enemy. This allows one swing to hit
-        // every enemy overlapping the attack volume.
         Char.canATQ = false;
 
         ContactFilter2D filter = new ContactFilter2D();
@@ -129,9 +127,9 @@ public class MC : CharactersClass
 
     public override void KillMySelf()
     {
-        // A death ends the run. Do not carry wave progress into the next one.
         PlayerPrefs.SetInt("currentWave", 1);
         PlayerPrefs.SetInt("kills", 0);
+        PlayerPrefs.SetInt("completedWaveBlock", 0);
         PlayerPrefs.Save();
 
         Time.timeScale = 1f;
