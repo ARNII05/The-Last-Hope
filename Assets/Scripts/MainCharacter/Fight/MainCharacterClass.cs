@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
 
 public class MainCharacterClass : MonoBehaviour
@@ -92,8 +93,7 @@ public class MC : CharactersClass
 
     public override void KillMySelf()
     {
-        hpText.gameObject.SetActive(false);
-        mainChar.SetActive(false);
+        SceneManager.LoadScene("mainMenu");
     }
 
     public override void Atack(MeeleEnemyClass charClass)
