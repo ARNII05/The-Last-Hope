@@ -1,13 +1,10 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
     public static Rigidbody2D rb;
-    private float Speed = 50f;
+    [SerializeField] private float Speed = 50f;
     public static Vector2 defaultPos = new(-0.454f, -0.476f);
     public static int lives = 3;
     public SpriteRenderer spriteRenderer;
@@ -17,46 +14,61 @@ public class PlayerMovement : MonoBehaviour
     public DodmgScript doDmg;
     public GameObject atkCollider;
 
-    void Start()
+    private void Start()
     {
         Application.targetFrameRate = 60;
         rb = GetComponent<Rigidbody2D>();
     }
 
-    void FixedUpdate()
+    private void Update()
     {
-        if (Input.GetKey(KeyCode.Q))
+        if (Input.GetKeyDown(KeyCode.Q))
         {
-            animator.SetTrigger("atk");
-            //atkCollider.SetActive(true);
-            if (doDmg.isTrigger)
+            if (animator != null)
             {
-                MC.CharAtk(doDmg.enemiesInTrigger);
+                animator.SetTrigger("atk");
             }
-        }
-        else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
-        {
-            movePlayer(Speed, rb.velocity.y,true,false,false);
-            //atkCollider.transform.position = new Vector2 (gameObject.transform.position.x + 10, gameObject.transform.position.y);
-        }
-        else if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
-        {
-            movePlayer(-Speed, rb.velocity.y,true,false, true);
-            //atkCollider.transform.position = new Vector2(gameObject.transform.position.x - 40, gameObject.transform.position.y);
-        }
-        else
-        {
-            movePlayer(0, rb.velocity.y, false, true, spriteRenderer.flipX);
-            animator.SetBool("atk", false);
+
+            if (MC != null)
+            {
+                MC.CharAtk();
+            }
         }
     }
 
-    private void movePlayer(float vectorX, float vectorY,bool runAnim, bool idleAnim, bool flipX)
+    private void FixedUpdate()
     {
-        animator.ResetTrigger("atk");
-        spriteRenderer.flipX = flipX;
-        rb.velocity = new Vector2(vectorX, vectorY);
-        animator.SetBool("Run", runAnim);
-        animator.SetBool("idle", idleAnim);
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+        {
+            MovePlayer(Speed, true, false, false);
+        }
+        else if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+        {
+            MovePlayer(-Speed, true, false, true);
+        }
+        else
+        {
+            MovePlayer(0, false, true, spriteRenderer != null && spriteRenderer.flipX);
+        }
+    }
+
+    private void MovePlayer(float vectorX, bool runAnim, bool idleAnim, bool flipX)
+    {
+        if (animator != null)
+        {
+            animator.ResetTrigger("atk");
+            animator.SetBool("Run", runAnim);
+            animator.SetBool("idle", idleAnim);
+        }
+
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.flipX = flipX;
+        }
+
+        if (rb != null)
+        {
+            rb.velocity = new Vector2(vectorX, rb.velocity.y);
+        }
     }
 }
