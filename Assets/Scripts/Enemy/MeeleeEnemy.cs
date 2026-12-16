@@ -17,9 +17,17 @@ public class MeeleEnemyClass : MonoBehaviour
         {
             ME.keepMoving = false;
             enemyAnim = GetComponent<Animator>();
-            gameObject.GetComponent<Rigidbody2D>().velocity = new Vector2(0, 0);
-            enemyAnim.SetBool("moving", false);
-            enemyAnim.SetBool("atk", true);
+            Rigidbody2D body = GetComponent<Rigidbody2D>();
+            if (body != null)
+            {
+                body.velocity = Vector2.zero;
+            }
+
+            if (enemyAnim != null)
+            {
+                enemyAnim.SetBool("moving", false);
+                enemyAnim.SetBool("atk", true);
+            }
         }
     }
 
@@ -33,7 +41,6 @@ public class MeeleEnemyClass : MonoBehaviour
         if (MC == null) return;
 
         MainCharacterClass player = MC.GetComponent<MainCharacterClass>();
-
         if (player == null) return;
 
         player.TakeDamage(ME.dmg);
@@ -53,8 +60,11 @@ public class MeeleEnemyClass : MonoBehaviour
         if (collision.name.Equals("MeeleCollider"))
         {
             ME.keepMoving = true;
-            enemyAnim.SetBool("moving", true);
-            enemyAnim.SetBool("atk", false);
+            if (enemyAnim != null)
+            {
+                enemyAnim.SetBool("moving", true);
+                enemyAnim.SetBool("atk", false);
+            }
         }
     }
 
@@ -66,15 +76,19 @@ public class MeeleEnemyClass : MonoBehaviour
 
     public void ReduceHp(float dmgDealt)
     {
-        if (ME.hp > dmgDealt)
+        if (dmgDealt <= 0 || ME.hp <= 0)
         {
-            ME.ReduceHp(dmgDealt);
             return;
         }
 
-        Destroy(gameObject);
-        PlayerPrefs.SetInt("kills", PlayerPrefs.GetInt("kills") + 1);
-        PlayerPrefs.SetInt("coins", PlayerPrefs.GetInt("coins") + 1);
+        ME.ReduceHp(dmgDealt);
+
+        if (ME.hp <= 0)
+        {
+            PlayerPrefs.SetInt("kills", PlayerPrefs.GetInt("kills") + 1);
+            PlayerPrefs.SetInt("coins", PlayerPrefs.GetInt("coins") + 1);
+            Destroy(gameObject);
+        }
     }
 }
 
@@ -98,39 +112,69 @@ public class MeeleEnemy : Enemies
 
     public override void Atack(MeeleEnemyClass charClass)
     {
-
     }
 
     public override void KillMySelf()
     {
-        hptext.gameObject.SetActive(false);
-        enemy.SetActive(false);
+        if (hptext != null)
+        {
+            hptext.gameObject.SetActive(false);
+        }
+
+        if (enemy != null)
+        {
+            enemy.SetActive(false);
+        }
     }
 
     public override void ReduceHp(float dmgDealt)
     {
-        hp -= dmgDealt;
-        hptext.text = $"HP: {hp}";
+        if (dmgDealt <= 0 || hp <= 0)
+        {
+            return;
+        }
+
+        hp = Mathf.Max(0, hp - dmgDealt);
+
+        if (hptext != null)
+        {
+            hptext.text = $"HP: {hp}";
+        }
     }
 
     public override void MoveTowardMC()
     {
+        if (enemy == null || mc == null)
+        {
+            return;
+        }
+
+        Rigidbody2D body = enemy.GetComponent<Rigidbody2D>();
+        if (body == null)
+        {
+            return;
+        }
+
+        Vector2 velocity = body.velocity;
+
         if (enemy.transform.position.x > mc.transform.position.x)
         {
-            enemy.GetComponent<Rigidbody2D>().velocity = new Vector2(-spd, enemy.GetComponent<Rigidbody2D>().velocity.y);
+            velocity.x = -spd;
         }
         else if (enemy.transform.position.x < mc.transform.position.x)
         {
-            enemy.GetComponent<Rigidbody2D>().velocity = new Vector2(spd, enemy.GetComponent<Rigidbody2D>().velocity.y);
+            velocity.x = spd;
         }
 
         if (enemy.transform.position.y > mc.transform.position.y)
         {
-            enemy.GetComponent<Rigidbody2D>().velocity = new Vector2(enemy.GetComponent<Rigidbody2D>().velocity.x, -spd);
+            velocity.y = -spd;
         }
         else if (enemy.transform.position.y < mc.transform.position.y)
         {
-            enemy.GetComponent<Rigidbody2D>().velocity = new Vector2(enemy.GetComponent<Rigidbody2D>().velocity.x, spd);
+            velocity.y = spd;
         }
+
+        body.velocity = velocity;
     }
 }
