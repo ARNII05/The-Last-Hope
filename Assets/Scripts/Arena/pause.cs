@@ -55,6 +55,7 @@ public class pause : MonoBehaviour
     {
         PlayerPrefs.SetInt("currentWave", 1);
         PlayerPrefs.SetInt("kills", 0);
+        PlayerPrefs.SetInt("completedWaveBlock", 0);
         PlayerPrefs.Save();
     }
 }
