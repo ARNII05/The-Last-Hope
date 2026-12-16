@@ -1,35 +1,35 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class pause : MonoBehaviour
 {
-    public GameObject pauseMenu, controlsMenu;
-    private bool gamePaused=false;
+    public GameObject pauseMenu;
+    public GameObject controlsMenu;
+
+    private bool gamePaused;
     private bool activeMenu = true;
 
-    void FixedUpdate()
+    private void Update()
     {
-        if (Input.GetKey(KeyCode.Escape))
-        {
-            if (gamePaused)
-            {
-                resumeGame();
-            }
-            else
-            {
-                Time.timeScale = 0f;
-                controlsMenu.SetActive(false);
-                pauseMenu.SetActive(true);
-            }
+        if (!Input.GetKeyDown(KeyCode.Escape)) return;
 
-            gamePaused = !gamePaused;
+        if (gamePaused)
+        {
+            resumeGame();
+        }
+        else
+        {
+            Time.timeScale = 0f;
+            if (controlsMenu != null) controlsMenu.SetActive(false);
+            if (pauseMenu != null) pauseMenu.SetActive(true);
+            gamePaused = true;
         }
     }
 
     public void mainMenu()
     {
+        ResetRunProgress();
+        Time.timeScale = 1f;
         SceneManager.LoadScene("mainMenu");
     }
 
@@ -37,15 +37,24 @@ public class pause : MonoBehaviour
     {
         activeMenu = !activeMenu;
 
-        pauseMenu.SetActive(activeMenu);
-        controlsMenu.SetActive(!activeMenu);
+        if (pauseMenu != null) pauseMenu.SetActive(activeMenu);
+        if (controlsMenu != null) controlsMenu.SetActive(!activeMenu);
     }
 
     public void resumeGame()
     {
         Time.timeScale = 1f;
+        gamePaused = false;
         activeMenu = true;
-        controlsMenu.SetActive(false);
-        pauseMenu.SetActive(false);
+
+        if (controlsMenu != null) controlsMenu.SetActive(false);
+        if (pauseMenu != null) pauseMenu.SetActive(false);
+    }
+
+    private static void ResetRunProgress()
+    {
+        PlayerPrefs.SetInt("currentWave", 1);
+        PlayerPrefs.SetInt("kills", 0);
+        PlayerPrefs.Save();
     }
 }
