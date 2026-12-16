@@ -127,16 +127,19 @@ public class MeeleEnemy : Enemies
         if (enemy == null || mc == null) return;
 
         Rigidbody2D body = enemy.GetComponent<Rigidbody2D>();
-        if (body == null) return;
 
-        Vector2 velocity = body.velocity;
+        // The current Enemy prefab has no Rigidbody2D. Move the transform in
+        // that case so the enemy can still chase the player instead of standing still.
+        if (body == null)
+        {
+            enemy.transform.position = Vector2.MoveTowards(
+                enemy.transform.position,
+                mc.transform.position,
+                spd * Time.deltaTime);
+            return;
+        }
 
-        velocity.x = enemy.transform.position.x > mc.transform.position.x ? -spd :
-                     enemy.transform.position.x < mc.transform.position.x ? spd : 0f;
-
-        velocity.y = enemy.transform.position.y > mc.transform.position.y ? -spd :
-                     enemy.transform.position.y < mc.transform.position.y ? spd : 0f;
-
-        body.velocity = velocity;
+        Vector2 direction = ((Vector2)mc.transform.position - body.position).normalized;
+        body.velocity = direction * spd;
     }
 }
