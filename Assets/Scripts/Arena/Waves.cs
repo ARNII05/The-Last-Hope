@@ -20,6 +20,14 @@ public class Waves : MonoBehaviour
         PlayerPrefs.SetInt("currentWave", currentWave);
         PlayerPrefs.SetInt("kills", 0);
 
+        // The WavesManagement prefab does not serialize the WaveCount reference.
+        if (waveText == null)
+        {
+            GameObject waveObject = GameObject.Find("WaveCount");
+            if (waveObject != null)
+                waveText = waveObject.GetComponent<TextMeshProUGUI>();
+        }
+
         if (waveText != null)
             waveText.text = $"Wave: {currentWave}";
 
@@ -40,7 +48,7 @@ public class Waves : MonoBehaviour
         {
             GameObject enemy = Instantiate(enemyPrefab);
             enemy.name = $"enemy{i}";
-            enemy.transform.position = new Vector2(Random.Range(0, randomX()), -52f);
+            enemy.transform.position = new Vector2(randomX(), -52f);
 
             MeeleEnemyClass enemyScript = enemy.GetComponent<MeeleEnemyClass>();
             if (enemyScript == null)
@@ -57,7 +65,9 @@ public class Waves : MonoBehaviour
 
     private float randomX()
     {
-        return Random.Range(0, 2) == 0 ? option1 : option2;
+        return Random.Range(0, 2) == 0
+            ? Random.Range(0f, option1)
+            : Random.Range(option2, 0f);
     }
 
     private void Update()
