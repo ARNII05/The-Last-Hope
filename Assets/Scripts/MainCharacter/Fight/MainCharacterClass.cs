@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -24,17 +23,48 @@ public class MainCharacterClass : MonoBehaviour
     {
         yield return new WaitForSeconds(Char.atqSpd);
         Char.canATQ = true;
-        animator.SetBool("idle", true);
+        if (animator != null)
+        {
+            animator.SetBool("idle", true);
+        }
     }
 
-    public void CharAtk(List<MeeleEnemyClass> GO)
+    public void CharAtk()
     {
-        if (!Char.canATQ) return;
-        for (int i = 0; i < GO.Count; i++)
+        if (!Char.canATQ || atkCollider == null)
         {
-            if (GO[i] == null) continue;
+            return;
+        }
 
-            Char.Atack(GO[i]);
+        BoxCollider2D attackBox = atkCollider.GetComponent<BoxCollider2D>();
+        if (attackBox == null)
+        {
+            Debug.LogError("Attack Collider needs a BoxCollider2D.", atkCollider);
+            return;
+        }
+
+        Bounds bounds = attackBox.bounds;
+        Collider2D[] hits = Physics2D.OverlapBoxAll(
+            bounds.center,
+            bounds.size,
+            atkCollider.transform.eulerAngles.z
+        );
+
+        HashSet<MeeleEnemyClass> enemies = new();
+
+        foreach (Collider2D hit in hits)
+        {
+            if (hit == null) continue;
+
+            MeeleEnemyClass enemy = hit.GetComponentInParent<MeeleEnemyClass>();
+            if (enemy != null && enemies.Add(enemy))
+            {
+                Char.Atack(enemy);
+            }
+        }
+
+        if (enemies.Count > 0)
+        {
             StartCoroutine(AtkAgain());
         }
     }
@@ -50,7 +80,7 @@ public class MainCharacterClass : MonoBehaviour
 
 public class MC : CharactersClass
 {
-    public float hp = 200, atqSpd = 1,critRate = 5,dmgWCrit,bonusDmg = 0;
+    public float hp = 200, atqSpd = 1, critRate = 5, dmgWCrit, bonusDmg = 0;
     public bool canATQ = true;
     private Weapons weapons = new Katana();
     public int equipedWeapon;
@@ -59,7 +89,6 @@ public class MC : CharactersClass
 
     public MC()
     {
-
     }
 
     public void setTexts(TextMeshProUGUI hptext)
@@ -83,7 +112,10 @@ public class MC : CharactersClass
         if (dmgDealt <= 0 || hp <= 0) return;
 
         hp = Mathf.Max(0, hp - dmgDealt);
-        hpText.text = $"HP: {hp}";
+        if (hpText != null)
+        {
+            hpText.text = $"HP: {hp}";
+        }
 
         if (hp <= 0)
         {
@@ -98,6 +130,8 @@ public class MC : CharactersClass
 
     public override void Atack(MeeleEnemyClass charClass)
     {
+        if (!canATQ || charClass == null) return;
+
         canATQ = false;
         dmgWCrit = doCrit();
         weapons.reduceHp(charClass, dmgWCrit);
@@ -105,8 +139,11 @@ public class MC : CharactersClass
 
     private float doCrit()
     {
-        if (Random.Range(0,100) <= critRate) return (weapons.doDmg() * 2)+bonusDmg;
+        if (Random.Range(0, 100) < critRate)
+        {
+            return (weapons.doDmg() * 2) + bonusDmg;
+        }
 
-        return weapons.doDmg();
+        return weapons.doDmg() + bonusDmg;
     }
 }
