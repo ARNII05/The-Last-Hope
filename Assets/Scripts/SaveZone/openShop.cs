@@ -13,7 +13,6 @@ public class openShop : MonoBehaviour
 
     private void Start()
     {
-        PlayerPrefs.DeleteAll();
         waveText.text = $"Wave: {PlayerPrefs.GetInt("currentWave", 0)}";
     }
 
