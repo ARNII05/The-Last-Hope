@@ -31,8 +31,18 @@ public class MainCharacterClass : MonoBehaviour
         if (!Char.canATQ) return;
         for (int i = 0; i < GO.Count; i++)
         {
+            if (GO[i] == null) continue;
+
             Char.Atack(GO[i]);
             StartCoroutine(AtkAgain());
+        }
+    }
+
+    public void TakeDamage(float damage)
+    {
+        if (damage > 0 && Char.hp > 0)
+        {
+            Char.ReduceHp(damage);
         }
     }
 }
@@ -48,7 +58,7 @@ public class MC : CharactersClass
 
     public MC()
     {
-       
+
     }
 
     public void setTexts(TextMeshProUGUI hptext)
@@ -58,7 +68,7 @@ public class MC : CharactersClass
 
     public void setGO(GameObject go)
     {
-      mainChar = go;  
+        mainChar = go;
     }
 
     public void SwapWeapon(TextMeshProUGUI weapon)
@@ -69,13 +79,15 @@ public class MC : CharactersClass
 
     public override void ReduceHp(float dmgDealt)
     {
-        if (hp >= dmgDealt)
-        {
-            hp -= dmgDealt;
-            hpText.text = $"HP: {hp}";
-            return;
-        }
+        if (dmgDealt <= 0 || hp <= 0) return;
 
+        hp = Mathf.Max(0, hp - dmgDealt);
+        hpText.text = $"HP: {hp}";
+
+        if (hp <= 0)
+        {
+            KillMySelf();
+        }
     }
 
     public override void KillMySelf()
@@ -88,13 +100,13 @@ public class MC : CharactersClass
     {
         canATQ = false;
         dmgWCrit = doCrit();
-        weapons.reduceHp(charClass,dmgWCrit);
+        weapons.reduceHp(charClass, dmgWCrit);
     }
 
     private float doCrit()
     {
         if (Random.Range(0,100) <= critRate) return (weapons.doDmg() * 2)+bonusDmg;
-        
+
         return weapons.doDmg();
     }
 }
