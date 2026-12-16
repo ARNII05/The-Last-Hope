@@ -23,134 +23,133 @@ public class MainCharacterClass : MonoBehaviour
     {
         yield return new WaitForSeconds(Char.atqSpd);
         Char.canATQ = true;
+
         if (animator != null)
-        {
             animator.SetBool("idle", true);
-        }
     }
 
     public void CharAtk()
     {
-        if (!Char.canATQ || atkCollider == null)
+        if (!Char.canATQ) return;
+
+        if (atkCollider == null)
         {
+            Debug.LogError("MainCharacterClass: Attack Collider reference is missing.", this);
             return;
         }
 
         BoxCollider2D attackBox = atkCollider.GetComponent<BoxCollider2D>();
-        if (attackBox == null)
+        if (attackBox == null || !attackBox.enabled)
         {
-            Debug.LogError("Attack Collider needs a BoxCollider2D.", atkCollider);
+            Debug.LogError("MainCharacterClass: Attack Collider needs an enabled BoxCollider2D.", atkCollider);
             return;
         }
 
-        Bounds bounds = attackBox.bounds;
-        Collider2D[] hits = Physics2D.OverlapBoxAll(
-            bounds.center,
-            bounds.size,
-            atkCollider.transform.eulerAngles.z
-        );
+        // Lock once per swing, not once per enemy. This allows one swing to hit
+        // every enemy overlapping the attack volume.
+        Char.canATQ = false;
 
-        Debug.Log($"Player attack check: center={bounds.center}, size={bounds.size}, colliders found={hits.Length}.");
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.useTriggers = true;
 
-        HashSet<MeeleEnemyClass> enemies = new();
+        List<Collider2D> hits = new List<Collider2D>();
+        attackBox.OverlapCollider(filter, hits);
+
+        Debug.Log($"Player attack: {hits.Count} collider(s) inside attack volume.");
+
+        HashSet<MeeleEnemyClass> damagedEnemies = new HashSet<MeeleEnemyClass>();
 
         foreach (Collider2D hit in hits)
         {
             if (hit == null) continue;
 
             MeeleEnemyClass enemy = hit.GetComponentInParent<MeeleEnemyClass>();
-            if (enemy != null && enemies.Add(enemy))
-            {
-                Debug.Log($"Player attack hit enemy: {enemy.name}.", enemy);
-                Char.Atack(enemy);
-            }
+            if (enemy == null || !damagedEnemies.Add(enemy)) continue;
+
+            Debug.Log($"Player attack damaged {enemy.name}.", enemy);
+            Char.Atack(enemy);
         }
 
-        if (hits.Length > 0 && enemies.Count == 0)
-        {
-            Debug.Log("Player attack collider overlapped objects, but none had MeeleEnemyClass in their parents.");
-        }
+        if (damagedEnemies.Count == 0)
+            Debug.Log("Player attack did not overlap an enemy.");
 
-        if (enemies.Count > 0)
-        {
-            StartCoroutine(AtkAgain());
-        }
+        StartCoroutine(AtkAgain());
     }
 
     public void TakeDamage(float damage)
     {
         if (damage > 0 && Char.hp > 0)
-        {
             Char.ReduceHp(damage);
-        }
     }
 }
 
 public class MC : CharactersClass
 {
-    public float hp = 200, atqSpd = 1, critRate = 5, dmgWCrit, bonusDmg = 0;
+    public float hp = 200f;
+    public float atqSpd = 1f;
+    public float critRate = 5f;
+    public float dmgWCrit;
+    public float bonusDmg = 0f;
     public bool canATQ = true;
-    private Weapons weapons = new Katana();
+
+    private readonly Weapons weapons = new Katana();
     public int equipedWeapon;
     public TextMeshProUGUI hpText;
     private GameObject mainChar;
 
-    public MC()
+    public void setTexts(TextMeshProUGUI textReference)
     {
+        hpText = textReference;
     }
 
-    public void setTexts(TextMeshProUGUI hptext)
+    public void setGO(GameObject characterObject)
     {
-        hpText = hptext;
+        mainChar = characterObject;
     }
 
-    public void setGO(GameObject go)
-    {
-        mainChar = go;
-    }
-
-    public void SwapWeapon(TextMeshProUGUI weapon)
+    public void SwapWeapon(TextMeshProUGUI weaponText)
     {
         equipedWeapon = equipedWeapon == 0 ? 1 : 0;
-        weapon.text = weapons.showName();
+        if (weaponText != null)
+            weaponText.text = weapons.showName();
     }
 
-    public override void ReduceHp(float dmgDealt)
+    public override void ReduceHp(float damage)
     {
-        if (dmgDealt <= 0 || hp <= 0) return;
+        if (damage <= 0 || hp <= 0) return;
 
-        hp = Mathf.Max(0, hp - dmgDealt);
+        hp = Mathf.Max(0f, hp - damage);
+
         if (hpText != null)
-        {
             hpText.text = $"HP: {hp}";
-        }
 
         if (hp <= 0)
-        {
             KillMySelf();
-        }
     }
 
     public override void KillMySelf()
     {
+        // A death ends the run. Do not carry wave progress into the next one.
+        PlayerPrefs.SetInt("currentWave", 1);
+        PlayerPrefs.SetInt("kills", 0);
+        PlayerPrefs.Save();
+
+        Time.timeScale = 1f;
         SceneManager.LoadScene("mainMenu");
     }
 
-    public override void Atack(MeeleEnemyClass charClass)
+    public void Atack(MeeleEnemyClass enemy)
     {
-        if (!canATQ || charClass == null) return;
+        if (enemy == null) return;
 
-        canATQ = false;
-        dmgWCrit = doCrit();
-        weapons.reduceHp(charClass, dmgWCrit);
+        dmgWCrit = CalculateDamage();
+        weapons.reduceHp(enemy, dmgWCrit);
     }
 
-    private float doCrit()
+    private float CalculateDamage()
     {
-        if (Random.Range(0, 100) < critRate)
-        {
-            return (weapons.doDmg() * 2) + bonusDmg;
-        }
+        if (Random.Range(0f, 100f) < critRate)
+            return (weapons.doDmg() * 2f) + bonusDmg;
 
         return weapons.doDmg() + bonusDmg;
     }
