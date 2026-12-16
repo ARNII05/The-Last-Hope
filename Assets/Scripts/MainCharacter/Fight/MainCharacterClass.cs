@@ -50,6 +50,8 @@ public class MainCharacterClass : MonoBehaviour
             atkCollider.transform.eulerAngles.z
         );
 
+        Debug.Log($"Player attack check: center={bounds.center}, size={bounds.size}, colliders found={hits.Length}.");
+
         HashSet<MeeleEnemyClass> enemies = new();
 
         foreach (Collider2D hit in hits)
@@ -59,8 +61,14 @@ public class MainCharacterClass : MonoBehaviour
             MeeleEnemyClass enemy = hit.GetComponentInParent<MeeleEnemyClass>();
             if (enemy != null && enemies.Add(enemy))
             {
+                Debug.Log($"Player attack hit enemy: {enemy.name}.", enemy);
                 Char.Atack(enemy);
             }
+        }
+
+        if (hits.Length > 0 && enemies.Count == 0)
+        {
+            Debug.Log("Player attack collider overlapped objects, but none had MeeleEnemyClass in their parents.");
         }
 
         if (enemies.Count > 0)
