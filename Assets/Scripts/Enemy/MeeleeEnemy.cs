@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -11,17 +9,14 @@ public class MeeleEnemyClass : MonoBehaviour
     private Animator enemyAnim;
     private float nextAttackTime;
 
-    public void OnTriggerEnter2D(Collider2D collision)
+    private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.name.Equals("MeeleCollider"))
+        if (collision.name == "MeeleCollider")
         {
             ME.keepMoving = false;
             enemyAnim = GetComponent<Animator>();
             Rigidbody2D body = GetComponent<Rigidbody2D>();
-            if (body != null)
-            {
-                body.velocity = Vector2.zero;
-            }
+            if (body != null) body.velocity = Vector2.zero;
 
             if (enemyAnim != null)
             {
@@ -31,14 +26,10 @@ public class MeeleEnemyClass : MonoBehaviour
         }
     }
 
-    public void OnTriggerStay2D(Collider2D collision)
+    private void OnTriggerStay2D(Collider2D collision)
     {
-        if (!collision.name.Equals("MeeleCollider") || Time.time < nextAttackTime)
-        {
+        if (collision.name != "MeeleCollider" || Time.time < nextAttackTime || MC == null)
             return;
-        }
-
-        if (MC == null) return;
 
         MainCharacterClass player = MC.GetComponent<MainCharacterClass>();
         if (player == null) return;
@@ -49,15 +40,12 @@ public class MeeleEnemyClass : MonoBehaviour
 
     private void Update()
     {
-        if (ME.keepMoving)
-        {
-            ME.MoveTowardMC();
-        }
+        if (ME.keepMoving) ME.MoveTowardMC();
     }
 
-    public void OnTriggerExit2D(Collider2D collision)
+    private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.name.Equals("MeeleCollider"))
+        if (collision.name == "MeeleCollider")
         {
             ME.keepMoving = true;
             if (enemyAnim != null)
@@ -72,21 +60,18 @@ public class MeeleEnemyClass : MonoBehaviour
     {
         ME.setText(hptext);
         ME.setGM(gameObject, MC);
+        if (hptext != null) hptext.text = $"HP: {ME.hp}";
     }
 
     public void ReduceHp(float dmgDealt)
     {
-        if (dmgDealt <= 0 || ME.hp <= 0)
-        {
-            return;
-        }
+        if (dmgDealt <= 0 || ME.hp <= 0) return;
 
         ME.ReduceHp(dmgDealt);
-
         if (ME.hp <= 0)
         {
-            PlayerPrefs.SetInt("kills", PlayerPrefs.GetInt("kills") + 1);
-            PlayerPrefs.SetInt("coins", PlayerPrefs.GetInt("coins") + 1);
+            PlayerPrefs.SetInt("kills", PlayerPrefs.GetInt("kills", 0) + 1);
+            PlayerPrefs.SetInt("coins", PlayerPrefs.GetInt("coins", 0) + 1);
             Destroy(gameObject);
         }
     }
@@ -97,12 +82,9 @@ public class MeeleEnemy : Enemies
     public float hp = 200, dmg = 10, atqSpd = 1, spd = 20;
     private TextMeshProUGUI hptext;
     public bool keepMoving = true;
-    GameObject enemy, mc;
+    private GameObject enemy, mc;
 
-    public void setText(TextMeshProUGUI hptext)
-    {
-        this.hptext = hptext;
-    }
+    public void setText(TextMeshProUGUI hptext) => this.hptext = hptext;
 
     public void setGM(GameObject gm, GameObject mc)
     {
@@ -110,70 +92,33 @@ public class MeeleEnemy : Enemies
         this.mc = mc;
     }
 
-    public override void Atack(MeeleEnemyClass charClass)
-    {
-    }
+    public override void Atack(MeeleEnemyClass charClass) { }
 
     public override void KillMySelf()
     {
-        if (hptext != null)
-        {
-            hptext.gameObject.SetActive(false);
-        }
-
-        if (enemy != null)
-        {
-            enemy.SetActive(false);
-        }
+        if (hptext != null) hptext.gameObject.SetActive(false);
+        if (enemy != null) enemy.SetActive(false);
     }
 
     public override void ReduceHp(float dmgDealt)
     {
-        if (dmgDealt <= 0 || hp <= 0)
-        {
-            return;
-        }
-
+        if (dmgDealt <= 0 || hp <= 0) return;
         hp = Mathf.Max(0, hp - dmgDealt);
-
-        if (hptext != null)
-        {
-            hptext.text = $"HP: {hp}";
-        }
+        if (hptext != null) hptext.text = $"HP: {hp}";
     }
 
     public override void MoveTowardMC()
     {
-        if (enemy == null || mc == null)
-        {
-            return;
-        }
-
+        if (enemy == null || mc == null) return;
         Rigidbody2D body = enemy.GetComponent<Rigidbody2D>();
-        if (body == null)
-        {
-            return;
-        }
+        if (body == null) return;
 
         Vector2 velocity = body.velocity;
+        if (enemy.transform.position.x > mc.transform.position.x) velocity.x = -spd;
+        else if (enemy.transform.position.x < mc.transform.position.x) velocity.x = spd;
 
-        if (enemy.transform.position.x > mc.transform.position.x)
-        {
-            velocity.x = -spd;
-        }
-        else if (enemy.transform.position.x < mc.transform.position.x)
-        {
-            velocity.x = spd;
-        }
-
-        if (enemy.transform.position.y > mc.transform.position.y)
-        {
-            velocity.y = -spd;
-        }
-        else if (enemy.transform.position.y < mc.transform.position.y)
-        {
-            velocity.y = spd;
-        }
+        if (enemy.transform.position.y > mc.transform.position.y) velocity.y = -spd;
+        else if (enemy.transform.position.y < mc.transform.position.y) velocity.y = spd;
 
         body.velocity = velocity;
     }
