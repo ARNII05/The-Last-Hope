@@ -4,6 +4,14 @@
 
 The game follows a wave-based survival loop: fight increasingly challenging groups of enemies in the arena, return to a safe zone to recover and purchase upgrades, then head back out to face the next wave.
 
+## Screenshots
+
+![Main menu](main-menu.png)
+
+![Arena gameplay](arena-gameplay.png)
+
+![Enemy encounter](arena-enemy.png)
+
 ## Gameplay
 
 - **Fight enemy waves:** Use melee attacks to defeat enemies and survive.
