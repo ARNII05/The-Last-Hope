@@ -6,11 +6,11 @@ The game follows a wave-based survival loop: fight increasingly challenging grou
 
 ## Screenshots
 
-![Main menu](main-menu.png)
+![Main menu](screenshots/main-menu.png)
 
-![Arena gameplay](arena-gameplay.png)
+![Arena gameplay](screenshots/arena-gameplay.png)
 
-![Enemy encounter](arena-enemy.png)
+![Enemy encounter](screenshots/arena-enemy.png)
 
 ## Gameplay
 
