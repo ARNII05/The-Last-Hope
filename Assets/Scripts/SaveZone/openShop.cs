@@ -46,7 +46,13 @@ public class openShop : MonoBehaviour
         if (!canLeave || sortint || !Input.GetKeyDown(KeyCode.P)) return;
 
         sortint = true;
-        PlayerPrefs.SetInt("currentWave", Mathf.Max(1, PlayerPrefs.GetInt("currentWave", 1)) + 1);
+
+        if (PlayerPrefs.GetInt("completedWaveBlock", 0) == 1)
+        {
+            PlayerPrefs.SetInt("currentWave", Mathf.Max(1, PlayerPrefs.GetInt("currentWave", 1)) + 1);
+            PlayerPrefs.SetInt("completedWaveBlock", 0);
+        }
+
         PlayerPrefs.SetInt("kills", 0);
         PlayerPrefs.Save();
 
