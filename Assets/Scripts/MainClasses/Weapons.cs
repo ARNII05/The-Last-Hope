@@ -1,33 +1,25 @@
-using System.Collections;
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 public abstract class Weapons
 {
     public abstract float doDmg();
     public abstract string showName();
-    public abstract void reduceHp(MeeleEnemyClass charClass,float dmgDealt);
-    public abstract void killEnemy(GameObject GO);
+    public abstract void reduceHp(MeeleEnemyClass charClass, float dmgDealt);
 }
 
 public class Katana : Weapons
 {
-    float dmg = 100, atqkSpd;
+    private readonly float dmg = 100f;
 
     public override float doDmg()
     {
         return dmg;
     }
 
-    public override void killEnemy(GameObject GO)
+    public override void reduceHp(MeeleEnemyClass charClass, float dmgDealt)
     {
-        throw new System.NotImplementedException();
-    }
-
-    public override void reduceHp(MeeleEnemyClass charClass,float dmgDealt)
-    {
-        charClass.ReduceHp(dmgDealt);
+        if (charClass != null && dmgDealt > 0f)
+            charClass.ReduceHp(dmgDealt);
     }
 
     public override string showName()
